@@ -5,8 +5,6 @@ import threading
 import time
 import re
 
-
-
 SWORD_PROGRESSION = [
     "Short Sword",       # index 0
     "Long Sword",        # Progressive Sword #1
@@ -34,14 +32,6 @@ ARMOR_PROGRESSION = [
     "Raval Armor",
 ]
 
-SHOP_EQUIPMENT = [
-    "Long Sword", "Banded Slayer",
-    "Large Shield", "Banded Shield",
-    "Chain Mail", "Plate Mail", "Banded Mail",
-    "Amulet", "Illusion Mirror", "Katol Elixir",
-    "Spirit Necklace",
-]
-
 SHOP_ITEMS = {
     "Long Sword":       "Redmont - Buy Long Sword",
     "Banded Slayer":    "Redmont - Buy Banded Slayer",
@@ -56,125 +46,38 @@ SHOP_ITEMS = {
     "Spirit Necklace":  "Redmont - Buy Spirit Necklace",
 }
 
-REDMONT = {20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 34, 36, 43}
-CASTLE_ENTRY = {40, 46, 160}   # outside / entrance only if needed
-CAVE_GAP = {147, 148, 151, 157, 158}
+REDMONT = {20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 43}
+CASTLE_ENTRY = {40, 46, 160}
 GENOS_UNLOCK = {41, 46, 206}
 FREEZE_XP = {55, 65, 108, 115, 123, 81, 136, 157, 171, 185, 193, 204, 209, 224,
              69, 67, 128, 130, 83, 142, 158, 174, 188, 196, 206, 213, 226, 227, 228, 229}
 
-ROOMS = {
+OVERWORLD_ROOM = {37, 38, 47, 43, 44, 39, 45, 46, 40, 41}
+QUARRY_ROOMS = {53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 69}
+MINE_ROOMS = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 83}
+ILLBURN_ROOMS = {84, 85, 97, 86, 87, 98, 88, 89, 90, 91, 92, 94, 93, 95, 99, 100, 96, 101, 102, 103, 104, 108, 105 }
+LAVA_AREA_ROOMS = {126, 109, 110, 111, 112, 113, 114, 115, 128, 116, 117, 118, 119, 122, 125, 120, 121, 123, 130, 124, 106} #116 Ventus Vanilla Room
+MOUNTAIN_ROOMS = {131, 132, 133, 143, 144, 145, 146, 134, 135, 136, 142, 137, 138, 33, 139, 140}
+ICE_CAVE_ROOMS = {147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158}
+CASTLE_ROOMS = {160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 174, 189, 202, 175, 176, 177, 178, 179, 180, 184, 183, 185, 188, 182}
+DUNGEON_ROOMS = {190, 191, 192, 193, 194, 196, 197}
+CLOCK_TOWER_ROOMS = {198, 199, 201, 202, 203, 204, 206, 208}
+GENOS_ROOMS = {209, 213, 214, 215, 216, 217, 218, 219, 220, 224, 226, 227, 228, 229}
 
-    36: "Overworld - Outside Redmont", #Set all the Redmont flags needed when here (So that the town is in the correct state when entering), also set it in any rooms leading to the street
-    37: "Overworld - Outside Quarry",
-    38: "Overworld - Outside Illburn",
-    39: "Overworld - Outside Mountain",
-    40: "Overworld - Outside Castle",           #Set castle flag here and 46
-    41: "Overworld - At the Docks",             #Set genos flag here and 46
-    46: "Overworld - Between Castle and Docks", #Set castle and genos flag here
+ROOMS_SPHERE_0 = {20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 43, 37, 38, 47, 43, 44, 39, 45, 46, 40, 41, 53, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67}
 
-    #Set "Falon Beaten" to 1 here to open Upper Castle Door
-    # 40, outside the castle
-    160: "Castle - Entrance Room",
-    161: "Castle - West Room 1",
-    175: "Castle - West Room 1",
-    189: "Castle - Organ Room",
-    202: "Castle - Outside Organ Room",
-    168: "Castle - West Before Organ",
-    182: "Castle - East Before Organ",
-
-
-    #Set "Falon Beaten" to 0 here to not accidently send the location
-    #171
-    174: "Castle - Faleon Bossroom", #only send location here
-
-    #Redmont
-    20: "Redmont - Inn",                            #Set all the Redmont flags when needed here
-    21: "Redmont - Inn, Right Room",
-    22: "Redmont - Inn, Left Room",
-    24: "Redmont - Weapon Shop",                    #Set all the Redmont flags when needed here
-    25: "Redmont - Mayor's House, Mayor's Room",
-    26: "Redmont - Mayor's House Right",
-    27: "Redmont - Mayor's House",                  #Set all the Redmont flags when needed here
-    28: "Redmont - Bob's House",                    #Set all the Redmont flags when needed here
-    29: "Redmont - Elenas House",                   #Set all the Redmont flags when needed here
-    30: "Redmont - Church",                         #Set all the Redmont flags when needed here
-    31: "Redmont - Extra House",                    #Set all the Redmont flags when needed here
-    34: "Redmont - Street",                         #Set all the Redmont flags when needed here
-
-    #Rooms before bosses (Used to see what level boss_xp brocia should make you)
-    # "Quarry - Fight Dularn" = 55: "Quarry - Storehouse Save", #Lvl 6
-    65: "Quarry - Fight Ellefale",  #Lvl 7
-    108: "Illburn - Fight Chester", #Lvl 13
-    115: "Lava - Fight Guilen", #Lvl 16
-    123: "Lava - Fight Gyalva", #Lvl 18
-    81: "Mine - Fight Istersiva",   #Lvl 23
-    136: "Mountain - Fight Ligaty", #26
-    157: "Cave - Fight Gildias", #31
-    171: "Castle - Fight Faleon",  #33
-    185: "Castle - Fight Zellfel",  #36  
-    193: "Castle - Fight Zirduros", #39       
-    204: "Castle - Fight Chester",  #42
-    209: "Genos - Fight Dularn", #44
-    224: "Genos - Fight Garland and Galbalan", #50   
-
-
-    #Tigris Quarry (To force open door if you have Nightfire Gem)
-    55: "Quarry - Storehouse Save",
-    57: "Quarry - Abandonded Mines Door",
-
-    #Open the gap where Dogi gives Terra
-    147: "Cave - Room before Gaproom",
-    148: "Cave - Gaproom",
-    #also 151, 157, 158
-
-    #Lava Zone - Lava Rooms (To force Firewyrm's Necklace)
-    184: "Castle - Lavaroom",
-    112: "Lava - Lavafloor Start",
-    113: "Lava - Road to Sword Chest",
-    128: "Lava - Guilen Bossroom",
-    116: "Lava - Ventus room",
-
-    #Abandoned Mines - Dark Room (To force Nightfire Gem)
-    183: "Castle - Darkroom",
-    70: "Mine - First Room",
-    71: "Mine - Second Room",
-    72: "Mine - First Mineshaft",
-    74: "Mine - Right Room Mineshaft",
-    75: "Mine - Room after First Mineshaft",
-    76: "Mine - Room with Pond",
-    77: "Mine - Jump to Emerald Chest",
-    78: "Mine - Room Before Gap",
-    79: "Mine - Gap Room",
-    80: "Mine - Final Room",
-    
-    #Elderm Mountain - Ice Rooms (To force Stone Shoes)
-    163: "Castle - Ice Bridge",
-    177: "Castle - Ice Room",
-    #Add the room before the Castle Ice Bridge and Ice Room
-    83: "Mine - Istersiva Room",
-    145: "Mountain - Iceroom",
-    149: "Cave - Iceroom drop",
-    151: "Cave - Ice Parkour",
-    152: "Cave - Iceroom under Parkour",
-    153: "Cave - Stoneshoes Room",
-    154: "Cave - Iceslide Room",
-    155: "Cave - Steep Icesloop",
-    158: "Cave - Gildias Bossroom",
-
-
- }
-
-
-
+DARK_ROOMS = {183, 70, 71, 72, 74, 75, 76, 77, 78, 79, 80}
+LAVA_ROOMS = {184, 112, 113, 128, 116}
+SLIPPERY_ROOMS = {163, 177, 83, 144, 145, 148, 149, 151, 152, 153, 154, 155, 158, 198, 199, 201, 202}
 
 
 class YsMemory:
-    def __init__(self, statues_required: int = 4, bosses_required: int = 12, brocia_serum_change: int = 0, sword_anywhere: int = 1):
+    def __init__(self, statues_required: int = 4, bosses_required: int = 12, brocia_serum_change: int = 0, sword_anywhere: int = 1, split_doublejump: int = 0, room_sanity: int = 0):
         self.pm = Pymem("ysf_win_dx9.exe")
         self.base = self.pm.base_address
         self.module_base = self.base  # Fix: Set module_base to base address
         print(f"Attached to Ys! Base: {hex(self.base)}")
+
 
         ## --- list of items obtained --- ###
         self.progressive_sword_count = 0
@@ -185,6 +88,62 @@ class YsMemory:
         self.progressive_ventus_count = 0
         self.progressive_terra_count = 0
 
+        self.obtained_ignis = 0
+        self.obtained_ventus = 0
+        self.obtained_terra = 0
+        self.obtained_ruby = 0
+        self.obtained_emerald = 0
+        self.obtained_topaz = 0
+
+        self.obtained_bool_items = {
+            "Firewyrm's Amulet":    False,
+            "Nightfire Gem":        False,
+            "Stone Shoes":          False,
+            "Spirit Cape":          False,
+            "Silver Chimes":        False,
+            "Spirit Necklace":      False,
+            "Map of Felghana":      False,
+            "Wing Talisman":        False,
+            "Brocia Serum":         False,
+            "Bob's Pendant":        False,
+            "Silver Pendant":       False,
+            "Storehouse Key":       False,
+            "Ruins Key":            False,
+            "Clock Tower Key":      False,
+            "Mission Tablet":       False,
+            "Organ Pipe":           False,
+            "Ivory Key":            False,
+            "Holy Cross":           False,
+            "Jade Ring":            False,
+            "Talisman of War":      False,
+            "Augite Brooch":        False,
+            "Lotus Hammer":         False,
+
+            "Moonstar Statue":      False,
+            "Sunset Statue":        False,
+            "Darkness Statue":      False,
+            "Light Statue":         False,
+
+            "Dash":                 False,
+        }
+
+        self.obtained_doublejumps = {
+            "Double Jump":             False,
+            "Double Jump - Quarry+":   False,
+            "Double Jump - Illburn+":  False,
+            "Double Jump - Mountain+": False,
+            "Double Jump - Castle+":   False,
+            "Double Jump - Genos+":    False,
+        }
+
+
+        self.obtained_katol = 0
+        self.obtained_amulet = 0
+        self.obtained_mirror = 0
+        self.used_katol = 0
+        self.used_amulet = 0
+        self.used_mirror = 0
+
         self.magic_wallet_count = 0
         self.obtained_xp = 0
 
@@ -193,8 +152,6 @@ class YsMemory:
         self.topaz_debt = 0
         self.raval_debt = 0
         self.berm_debt = 0
-
-        self.shop_bought = set()
 
         self.actual_level = 0
         self.actual_xp = 0
@@ -208,9 +165,17 @@ class YsMemory:
         self.statues_required = statues_required
         self.brocia_serum_change = brocia_serum_change
         self.sword_anywhere = sword_anywhere
+        self.split_doublejump = split_doublejump
+        self.room_sanity = room_sanity
 
+       
+        
         self.menu_open_address = 0x00594768
         self.menu_open = 0
+
+        self.show_hp_address = 0x0057EFB8
+        self.current_hp_address = 0x005C4380
+        self.max_hp_address = 0x0057EFC0
 
         ON_ICE_ADDR = 0x0043057A
         self.value_ice_addr = ON_ICE_ADDR + 6
@@ -218,6 +183,7 @@ class YsMemory:
         #Traps
         self.active_traps = {}
         self.armless = False
+        self.half_health = False
 
         #List of items you have recieved
         self.authorized_items = set()
@@ -424,9 +390,203 @@ class YsMemory:
             "Genos - Raval Ore x960 Chest":     0x56C,
             "Genos - Pot by Square Hole":       0x684,
             "Genos - Defeat Garland":           0x390,
-            
-
         }
+
+            ## ROOM SANITY ###
+        if self.room_sanity > 0:
+
+            if self.room_sanity == 1:
+                self.location_flags.update({
+                    "(ROOM) Redmont - Store #24": None,
+                    "(ROOM) Redmont - Street #34": None,
+                    "(ROOM) Redmont - Inn #20": None,
+                    "(ROOM) Redmont - Inn room 1 #21": None,
+                    "(ROOM) Redmont - Inn room 2 #22": None,
+                    "(ROOM) Redmont - Aida's House #28": None,
+                    "(ROOM) Redmont - Church #30": None,
+                    "(ROOM) Redmont - Elena's House #29": None,
+                    "(ROOM) Redmont - Harold's House #32": None,
+                    "(ROOM) Redmont - Anya's House #31": None,
+                    "(ROOM) Redmont - Mayor's House #27": None,
+                    "(ROOM) Redmont - Mayor's Room 1 #25": None,
+                    "(ROOM) Redmont - Mayor's Room 2 #26": None,
+                    "(ROOM) Redmont - Save room #36": None,
+                    "(ROOM) Overworld - Outside Redmont #43": None,
+                    "(ROOM) Overworld - Towards Quarry #47": None,
+                    "(ROOM) Overworld - Outside Quarry #37": None,
+                    "(ROOM) Overworld - Towards Illburn #44": None,
+                    "(ROOM) Overworld - Outside Illburn #38": None,
+                    "(ROOM) Overworld - Towards Mountain #45": None,
+                    "(ROOM) Overworld - Outside Mountain #39": None,
+                    "(ROOM) Overworld - Towards Castle #46": None,
+                    "(ROOM) Overworld - Outside Castle #40": None,
+                    "(ROOM) Overworld - The Docks #41": None,
+                    "(ROOM) Quarry - Entrance #53": None,
+                    "(ROOM) Quarry - Shaft #54": None,
+                    "(ROOM) Quarry - Storehouse Save room #55": None,
+                    "(ROOM) Quarry - Mine door #57": None,
+                    "(ROOM) Quarry - Room under Bob's pendant #58": None,
+                    "(ROOM) Quarry - Bob's pendant room #59": None,
+                    "(ROOM) Quarry - Storage with monsters #60": None,
+                    "(ROOM) Quarry - Storage without monsters #61": None,
+                    "(ROOM) Quarry - Decent room 1 #62": None,
+                    "(ROOM) Quarry - Decent room 2 #63": None,
+                    "(ROOM) Quarry - Room with Torch #64": None,
+                    "(ROOM) Quarry - Ellefale Save room #65": None,
+                    "(ROOM) Quarry - Ellefale Boss room #67": None,
+                })
+                
+            if self.room_sanity in (1, 2):
+                self.location_flags.update({
+                    "(ROOM) Quarry - Storehouse Dularn room #69": None,
+                    "(ROOM) Quarry - Storehouse Chest room #56": None,
+                    "(ROOM) Illburn - Entrance #84": None,
+                    "(ROOM) Illburn - Standalone house #85": None,
+                    "(ROOM) Illburn - Road to ruins #97": None,
+                    "(ROOM) Illburn - Corridor with upper room #86": None,
+                    "(ROOM) Illburn - Upper room #87": None,
+                    "(ROOM) Illburn - Road to inner ruins #98": None,
+                    "(ROOM) Illburn - Corridor in inner ruins #88": None,
+                    "(ROOM) Illburn - First Trap room #89": None,
+                    "(ROOM) Illburn - Room with Red Chest #90": None,
+                    "(ROOM) Illburn - Room with 3 torches #91": None,
+                    "(ROOM) Illburn - Corridor in inner ruins #92": None,
+                    "(ROOM) Illburn - Second Trap room #94": None,
+                    "(ROOM) Illburn - Torch wall room #93": None,
+                    "(ROOM) Illburn - Snakey Corridor #95": None,
+                    "(ROOM) Illburn - Outside with breakable wall #99": None,
+                    "(ROOM) Illburn - Behind Breakable wall #100": None,
+                    "(ROOM) Illburn - Corridor start of end #96": None,
+                    "(ROOM) Illburn - End with pot #101": None,
+                    "(ROOM) Illburn - Crossroads room end #102": None,
+                    "(ROOM) Illburn - End top room #103": None,
+                    "(ROOM) Illburn - End bottom room #104": None,
+                    "(ROOM) Illburn - Chester Boss room #108": None,
+                    "(ROOM) Illburn - Being Sparta kicked #105": None,
+                    "(ROOM) Mountain - Start of Mountain #131": None,
+                    "(ROOM) Mountain - Second room #132": None,
+                    "(ROOM) Mountain - Before first Cave #133": None,
+                    "(ROOM) Mountain - First Cave entrance #143": None,
+                    "(ROOM) Mountain - First Cave first room #144": None,
+                    "(ROOM) Mountain - First Cave ice room #145": None,
+                    "(ROOM) Mountain - First Cave second room #146": None,
+                    "(ROOM) Mountain - After First Cave #134": None,
+                    "(ROOM) Mountain - Climb to Ligaty #135": None,
+                    "(ROOM) Mountain - Ligaty Save room #136": None,
+                    "(ROOM) Mountain - Ligaty Boss room #142": None,
+                    "(ROOM) Mountain - Path after Boss #137": None,
+                    "(ROOM) Mountain - Outside Cabin #138": None,
+                    "(ROOM) Mountain - Berhardt's Cabin #33": None,
+                    "(ROOM) Mountain - Path after Cabin #139": None,
+                    "(ROOM) Mountain - Outside Icebound Cave #140": None,
+                    "(ROOM) Castle - Entrance #160": None,
+                    "(ROOM) Castle - East wing entrance #161": None,
+                    "(ROOM) Castle - East Spear Hallway #162": None,
+                    "(ROOM) Castle - Ice bridge and balls #163": None,
+                    "(ROOM) Castle - East Tower base #164": None,
+                    "(ROOM) Castle - East Tower climb #165": None,
+                    "(ROOM) Castle - East Tower top #166": None,
+                    "(ROOM) Castle - East Tower top room #167": None,
+                    "(ROOM) Castle - East Stairs to Courtyard #168": None,
+                    "(ROOM) Castle - Parkour room #169": None,
+                    "(ROOM) Castle - East Tower Basement #170": None,
+                    "(ROOM) Castle - Faleon Save room #171": None,
+                    "(ROOM) Castle - Faleon Boss room #174": None,
+                    "(ROOM) Castle - Courtyard outside Chapel #202": None,
+                    "(ROOM) Castle - Chapel #189": None,
+                    "(ROOM) Castle - West wing entrance #175": None,
+                    "(ROOM) Castle - West Spear hallway #176": None,
+                    "(ROOM) Castle - Slippery boulder room #177": None,
+                    "(ROOM) Castle - West Tower base #178": None,
+                    "(ROOM) Castle - West Tower climb #179": None,
+                    "(ROOM) Castle - West Tower top #180": None,
+                    "(ROOM) Castle - West Tower top room #181": None,
+                    "(ROOM) Castle - West Tower Basement #184": None,
+                    "(ROOM) Castle - Dark room #183": None,
+                    "(ROOM) Castle - Zellfel Save room #185": None,
+                    "(ROOM) Castle - Zellfel Boss room #188": None,
+                    "(ROOM) Castle - West Stairs to Courtyard #182": None,
+                })
+
+            if self.room_sanity in (1, 2, 3):
+                self.location_flags.update({
+                    "(ROOM) Lava - Falling to Lava Zone #126": None,
+                    "(ROOM) Lava - Drop-Off save room #109": None,
+                    "(ROOM) Lava - First room #110": None,
+                    "(ROOM) Lava - Left above Firewyrm #111": None,
+                    "(ROOM) Lava - First lavafloor #112": None,
+                    "(ROOM) Lava - Lava road to chest #113": None,
+                    "(ROOM) Lava - Descent lava area #114": None,
+                    "(ROOM) Lava - Saveroom lava area #115": None,
+                    "(ROOM) Lava - Guilen Boss room #128": None,
+                    "(ROOM) Lava - Firewyrm pit #117": None,
+                    "(ROOM) Lava - Mozgouz room #118": None,
+                    "(ROOM) Lava - Room south #119": None,
+                    "(ROOM) Lava - Room with Breakable wall #122": None,
+                    "(ROOM) Lava - Behind Breakable wall #125": None,
+                    "(ROOM) Lava - Right side area 1 #120": None,
+                    "(ROOM) Lava - Room atop ledge #121": None,
+                    "(ROOM) Lava - Save room with Brocia Serum #123": None,
+                    "(ROOM) Lava - Gyalva Boss room #130": None,
+                    "(ROOM) Lava - Room back to ruins #124": None,
+                    "(ROOM) Lava - Room in ruins with gap #106": None,
+                    "(ROOM) Mine - First room #70": None,
+                    "(ROOM) Mine - Second room #71": None,
+                    "(ROOM) Mine - First Mine Shaft #72": None,
+                    "(ROOM) Mine - Story monument room #73": None,
+                    "(ROOM) Mine - Right of First Mine Shaft #74": None,
+                    "(ROOM) Mine - Room left of First Mine Shaft #75": None,
+                    "(ROOM) Mine - Room with pond #76": None,
+                    "(ROOM) Mine - Room with long gap to chest #77": None,
+                    "(ROOM) Mine - Room under long gap #78": None,
+                    "(ROOM) Mine - Second Mine Shaft #79": None,
+                    "(ROOM) Mine - Cliff parkour #80": None,
+                    "(ROOM) Mine - Istersiva Save room #81": None,
+                    "(ROOM) Mine - Istersiva Boss room #83": None,
+                    "(ROOM) Cave - Entrance #147": None,
+                    "(ROOM) Cave - Large gap room #148": None,
+                    "(ROOM) Cave - Ice room under gap #149": None,
+                    "(ROOM) Cave - Road back to Large gap room #150": None,
+                    "(ROOM) Cave - Ice Parkour #151": None,
+                    "(ROOM) Cave - Ice room under Parkour #152": None,
+                    "(ROOM) Cave - Stone Shoes Chest #153": None,
+                    "(ROOM) Cave - Cave after Parkour #154": None,
+                    "(ROOM) Cave - Large room #155": None,
+                    "(ROOM) Cave - Vertical cave room #156": None,
+                    "(ROOM) Cave - Gildias Save room #157": None,
+                    "(ROOM) Cave - Gildias Boss room #158": None,
+                    "(ROOM) Dungeon - Entrance #190": None,
+                    "(ROOM) Dungeon - Bigger room #191": None,
+                    "(ROOM) Dungeon - parkour room #192": None,
+                    "(ROOM) Dungeon - Zirduros Save room #193": None,
+                    "(ROOM) Dungeon - Zirduros Boss room #196": None,
+                    "(ROOM) Dungeon - Prisoner room #194": None,
+                    "(ROOM) Dungeon - Outside Clock Tower #197": None,
+                    "(ROOM) Clock - Moonstar Statue room #198": None,
+                    "(ROOM) Clock - Sunset Statue room #199": None,
+                    "(ROOM) Clock - Darkness Statue room #201": None,
+                    "(ROOM) Clock - Light Statue room #202": None,
+                    "(ROOM) Clock - Top of Clock Tower #203": None,
+                    "(ROOM) Clock - Chester2 Boss Save room #204": None,
+                    "(ROOM) Clock - Chester2 Boss room #206": None,
+                    "(ROOM) Clock - Top of Castle #208": None,
+                    "(ROOM) Genos - On the Boat #211": None,
+                    "(ROOM) Genos - Dularn2 Save room #209": None,
+                    "(ROOM) Genos - Dularn2 Boss room #213": None,
+                    "(ROOM) Genos - Huge multiscreen room #214": None,
+                    "(ROOM) Genos - Dark Shrine Second room #215": None,
+                    "(ROOM) Genos - Room with drop #216": None,
+                    "(ROOM) Genos - Side room #217": None,
+                    "(ROOM) Genos - Room under drop #218": None,
+                    "(ROOM) Genos - Deeper into Shrine #219": None,
+                    "(ROOM) Genos - Room with drop to Final Boss #220": None,
+                    "(ROOM) Genos - Final Save room #224": None,
+                    "(ROOM) Genos - Garland Boss room #226": None,
+                    "(ROOM) Genos - Elevator to Galbalan #227": None,
+                    "(ROOM) Genos - Galbalan Boss room #228": None,
+                    "(ROOM) Genos - Galbalan Boss Battle #229": None,
+                })
+
 
         self.story_flags = {
             # "Location Name": memory_address_or_offset,
@@ -575,10 +735,18 @@ class YsMemory:
             safe_write("Overworld - Escort Quest", 3)
             safe_write("Open Cave", 1)
 
-            if self.armless == True:
+            if self.armless:
                 safe_write("Use Sword Anywhere", 1)
             elif self.sword_anywhere or room not in REDMONT:
                 safe_write("Use Sword Anywhere", 0)
+
+            if self.half_health:
+
+                set_health = self.pm.read_float(self.max_hp_address) / 2
+
+                if self.pm.read_float(self.current_hp_address) > self.pm.read_float(self.max_hp_address) / 2:
+                    self.pm.write_float(self.current_hp_address, set_health)
+                    self.pm.write_float(self.show_hp_address, set_health)
 
             #nop_chest = self.get_pointer_address(0x00001214, [0x944])
             #move_chest = self.get_pointer_address(0x000049E4, [0x2C8])
@@ -597,28 +765,9 @@ class YsMemory:
             else:
                 safe_write("At Genos Island", 0)
 
-            ### Fix the inventory when in the shop
-            if room == 34:
-                self.strip_shop_equipment()
-            elif room not in (34, 24):
-                # Only restore when outside shop/street so shop stays empty
-                if self.progressive_sword_count or self.progressive_shield_count or self.progressive_armor_count:
-                    self.restore_shop_equipment()
-
-                self.restore_other_shop_items()
-
-            #Automatically open all the parts of the castle
-            #if room in (40, 160, 161, 175, 189, 168, 182, 189):
-            #    safe_write("Open Castle Doors", 1)
-            #elif room != 174 and not self.is_location_checked("Castle - Defeat Faleon", for_sending=False):
-            #    safe_write("Open Castle Doors", 0)
-
             #Open Castle Dungeons
             #if self.open_dungeon:
             #    safe_write("Open Castle Dungeon", 1)
-
-            #if room in CAVE_GAP:
-            #    safe_write("Open Cave", 1)
 
             #Using a Brocia Serum
             if "Brocia Serum" in self.authorized_items:
@@ -647,14 +796,19 @@ class YsMemory:
             else:
                 if room in REDMONT and safe_read("Teleport Location") != 4:
                     safe_write("Open Valestein Castle", 1)
-                elif safe_read("Teleport Location") == 0:
+                elif safe_read("Teleport Location") == 0 and room not in CASTLE_ENTRY:
                     safe_write("Open Valestein Castle", 1)
                 elif safe_read("Teleport Location") == 4:
                     safe_write("Open Valestein Castle", 0)
+                elif room in CASTLE_ENTRY:
+                    safe_write("Open Valestein Castle", 0)
                 else:
                     safe_write("Open Valestein Castle", 0)
-                if room not in REDMONT:
-                    safe_write("Open Valestein Castle", 0)
+
+
+            if room == 40 and safe_read("Teleport Location") == 4: #Should fix the bug where if you teleport to the castle
+                safe_write("Teleport Location", 0)                 #and walk to Redmont, the Town state does not change
+                
 
             # Open the way to Genos Island
             if self.has_enough_bosses(checked_names) and room in GENOS_UNLOCK:
@@ -664,28 +818,9 @@ class YsMemory:
             else:
                 safe_write("Top of Castle Cutscene", 0)
 
-            # Magic Wallet set Gold
-            current_gold = self.get_gold()
-            gold = 50
-            if self.magic_wallet_count > 0:
-                gold = 800
-            if self.magic_wallet_count > 1:
-                gold = 3500
-            if self.magic_wallet_count > 2:
-                gold = 16000
-            if self.magic_wallet_count > 3:
-                gold = 24000
-            if self.magic_wallet_count > 4:
-                gold = 60000
-            if self.magic_wallet_count > 5:
-                gold = 999999
-            
-            if current_gold is not gold:
-                self.set_gold(gold)
-
 
             #Experiments
-            #safe_write("Teleport Location", 0) (Works)
+            #safe_write("Teleport Location", 0) (Works) Can be used to force the teleport location to change to what you want. 0 = Redmont
 
             
 
@@ -726,7 +861,7 @@ class YsMemory:
         # Checks if boss is recorded locally OR synced from the server
         defeated_count = sum(
             1 for b in bosses 
-            if b in checked_names or self.is_location_checked(b, for_sending=False)
+            if b in checked_names or self.is_location_checked(b)
         )        
         return defeated_count >= self.bosses_required
 
@@ -754,7 +889,7 @@ class YsMemory:
         # Checks if boss is recorded locally OR synced from the server
         defeated_count = sum(
             1 for b in bosses 
-            if b in checked_names or self.is_location_checked(b, for_sending=False)
+            if b in checked_names or self.is_location_checked(b)
         )        
         return defeated_count
 
@@ -824,13 +959,35 @@ class YsMemory:
             # Silently ignore all memory errors during loading/transitions
             pass
 
-    def is_location_checked(self, location_name: str, for_sending: bool = True) -> bool:
+    def is_location_checked(self, location_name: str) -> bool:
         offset = self.location_flags.get(location_name)
-        if offset is None:
-            return False
 
         room = self.get_room_id()
 
+        if location_name not in self.location_flags:
+            return False
+
+        ## ROOM SANITY
+        if location_name.startswith("(ROOM)"):
+
+            current_room = 0
+            match = re.search(r"#(\d+)", location_name)
+            if match:
+                current_room = int(match.group(1))
+            else:
+                print(f"[DEBUG] Room #Number is missing from: '{location_name}'")
+
+            return current_room == room
+
+        
+        if offset is None:
+            return False
+
+        addr = self.get_flag_address(offset)
+        value = self.safe_read_int(addr)
+
+
+        # Only send the check for a store item if you are in the Store and have the unlocked tier
         store_list = [
             "Redmont - Buy Long Sword",   "Redmont - Buy Banded Slayer",
             "Redmont - Buy Large Shield", "Redmont - Buy Banded Shield", 
@@ -840,15 +997,29 @@ class YsMemory:
             "Redmont - Buy Spirit Necklace",
         ]
 
-        addr = self.get_flag_address(offset)
-        value = self.safe_read_int(addr)
 
-        #Only send the check for a store item, if you are in the Store
         if location_name in store_list:
-            if room == 24:
-                self.shop_bought.add(location_name)
+            if room != 24:
+                return False
+            if location_name in ("Redmont - Buy Amulet", "Redmont - Buy Illusion Mirror"):
                 return value == 1
-            return False
+            elif location_name in ("Redmont - Buy Long Sword", "Redmont - Buy Chain Mail"):
+                if self.magic_wallet_count > 0:
+                    return value == 1
+            elif location_name in ("Redmont - Buy Large Shield", "Redmont - Buy Plate Mail"):
+                if self.magic_wallet_count > 1:
+                    return value == 1
+            elif location_name in ("Redmont - Buy Banded Shield", "Redmont - Buy Katol Elixir"):
+                if self.magic_wallet_count > 2:
+                    return value == 1
+            elif location_name in ("Redmont - Buy Banded Slayer", "Redmont - Buy Banded Mail"):
+                if self.magic_wallet_count > 3:
+                    return value == 1
+            elif location_name == "Redmont - Buy Spirit Necklace":
+                if self.magic_wallet_count > 4:
+                    return value == 1
+            else:
+                return False
 
         if location_name == "Redmont - Return Bob's Pendant" and room in (28, 30):
             return value == 0
@@ -907,14 +1078,9 @@ class YsMemory:
         self.safe_write_int(self.raval_address, max(0, value))
 
     def add_raval(self, amount: int):
-        addr = self.raval_address
-        #print(f"[Debug] Raval address = {hex(addr) if addr else 'None'}")
-        
+       
         current = self.get_raval()
-        #print(f"[Debug] Current Raval = {current}")
-        
         self.set_raval(current + amount)
-        #print(f"[Debug] Tried to set Raval to {current + amount}")
 
     def get_item_address(self, item_name):
         if item_name not in ITEMS:
@@ -934,7 +1100,6 @@ class YsMemory:
         if addr:
             self.authorized_items.add(item_name)
             self.pm.write_int(addr, 1)
-            #print(f"Gave: {item_name}")
 
     def give_incremental_item(self, item_name):
         addr = self.get_item_address(item_name)
@@ -958,143 +1123,29 @@ class YsMemory:
 
     def remove_item(self, item_name):
 
+        removed_on_zero = {"Dash", "Double Jump"}
+
+        set_remove = -1
+
+        if item_name in removed_on_zero:
+            set_remove = 0
+        
         addr = self.get_item_address(item_name)
         if addr:
-            self.pm.write_int(addr, -1)
+            self.pm.write_int(addr, set_remove)
 
     def get_checked_locations(self) -> set:
-        return {name for name in self.location_flags if self.is_location_checked(name, for_sending=True)}
-
-    def remove_unauthorized_items(self):       
-        try:
-            for item_name, offset in ITEMS.items():
-                if offset is None:
-                    continue
-
-                if self.has_item(item_name) and item_name not in self.authorized_items:
-                    self.remove_item(item_name)
-        except Exception as e:
-            print("Error in item guard:", e)
-
-    def give_progressive_sword(self):
-
-        room = self.get_room_id()
-            
-        if room in (24, 34):
-            return
-
-
-        self.progressive_sword_count += 1
-        count = self.progressive_sword_count
-
-        print(f"Progressive Sword count is now: {count}")
-
-        # Give all swords up to current count
-        for i in range(count+1):
-            if i < len(SWORD_PROGRESSION):
-                sword = SWORD_PROGRESSION[i]
-                self.authorized_items.add(sword)
-                if not self.has_item(sword):
-                    self.give_item(sword)
-                    print(f"  → Gained and equipped: {sword}")
-
-        # Auto-equip current highest level
-        equipped_id = min(count, 5)
-        self.safe_write_int(self.get_flag_address(self.story_flags["Sword Equipped"]), equipped_id)
-        #print(f"  → Equipped Sword ID: {self.get_flag_address(self.story_flags["Sword Equipped"])}")
-
-    def give_progressive_shield(self):
-
-        room = self.get_room_id()
-    
-        if room in (24, 34):
-            return
-
-        self.progressive_shield_count += 1
-        count = self.progressive_shield_count
-
-        print(f"Progressive Shield count is now: {count}")
-
-        # Give all shields up to current count
-        for i in range(count+1):
-            if i < len(SHIELD_PROGRESSION):
-                shield = SHIELD_PROGRESSION[i]
-                self.authorized_items.add(shield)
-                if not self.has_item(shield):
-                    self.give_item(shield)
-                    print(f"  → Gained and equipped: {shield}")
-
-        # Auto-equip current highest level
-        equipped_id = min(6 + count, 11)
-        self.safe_write_int(self.get_flag_address(self.story_flags["Shield Equipped"]),  equipped_id)
-        #print(f"  → Equipped Shield Flag: {self.get_flag_address(self.story_flags["Shield Equipped"])}")
-
-    def give_progressive_armor(self):
-
-        room = self.get_room_id()
-            
-        if room in (24, 34):
-            return
-        
-        
-        self.progressive_armor_count += 1
-        count = self.progressive_armor_count
-        
-        print(f"Progressive Armor count is now: {count}")
-        
-        # Give all armors up to current count
-        for i in range(count+1):
-            if i < len(ARMOR_PROGRESSION):
-                armor = ARMOR_PROGRESSION[i]
-                self.authorized_items.add(armor)
-                if not self.has_item(armor):
-                    self.give_item(armor)
-                    print(f"  → Gained and equipped: {armor}")
-
-                # Auto-equip current highest level
-        equipped_id = min(12 + count, 17)
-        self.safe_write_int(self.get_flag_address(self.story_flags["Armor Equipped"]), equipped_id)
-        #print(f"  → Equipped Armor ID: {self.get_flag_address(self.story_flags["Armor Equipped"])}")
-
-    def give_progressive_ignis(self):
-        self.progressive_ignis_count += 1
-        self.authorized_items.add("Ignis Bracelet")
-        if not self.has_item("Ignis Bracelet"):  
-            self.give_item("Ignis Bracelet")
-            print(f"  → Gained the Ignis Bracelet")
-
-        if self.progressive_ignis_count > 1:
-            rubies = self.progressive_ignis_count -1
-            self.pm.write_int(self.get_item_address("Ruby"), min(rubies, 3))
-
-    def give_progressive_ventus(self):
-        self.progressive_ventus_count += 1
-        self.authorized_items.add("Ventus Bracelet")
-        if not self.has_item("Ventus Bracelet"):
-            self.give_item("Ventus Bracelet")
-            print(f"  → Gained the Ventus Bracelet")
-
-        if self.progressive_ventus_count > 1:
-            emeralds = self.progressive_ventus_count -1
-            self.pm.write_int(self.get_item_address("Emerald"), min(emeralds, 3))
-
-    def give_progressive_terra(self):
-        self.progressive_terra_count += 1
-        self.authorized_items.add("Terra Bracelet")
-        if not self.has_item("Terra Bracelet"): 
-            self.give_item("Terra Bracelet")
-            print(f"  → Gained the Terra Bracelet")
-
-        if self.progressive_terra_count > 1:
-            terra = self.progressive_terra_count -1
-            self.pm.write_int(self.get_item_address("Topaz"), min(terra, 3))
+        return {name for name in self.location_flags if self.is_location_checked(name)}
 
     def give_keys(self):
-        self.authorized_items.add("Storehouse Key")
+        
+        self.obtained_bool_items["Storehouse Key"] = True
         self.give_item("Storehouse Key")
-        self.authorized_items.add("Ruins Key")
+
+        self.obtained_bool_items["Ruins Key"] = True
         self.give_item("Ruins Key")
-        self.authorized_items.add("Clock Tower Key")
+
+        self.obtained_bool_items["Clock Tower Key"] = True
         self.give_item("Clock Tower Key")
 
     def get_equipped_accessory(self):
@@ -1105,157 +1156,35 @@ class YsMemory:
 
     def auto_equip_accessory(self):
         room = self.get_room_id()
-        if  (room in (183, 70, 71, 72, 74, 75, 76, 77, 78, 79, 80)
+        if  (room in DARK_ROOMS
             and self.has_item("Nightfire Gem")
             and self.safe_read_int(self.equipped_accessory_id) != 18):
                 self.safe_write_int(self.equipped_accessory_id, 18)
-        if  (room in (184, 112, 113, 128, 116)
+        if  (room in LAVA_ROOMS
             and self.has_item("Firewyrm's Amulet")
             and self.safe_read_int(self.equipped_accessory_id) != 19):
                 self.safe_write_int(self.equipped_accessory_id, 19)
-        if  (room in (163, 177, 83, 145, 148, 149, 151, 152, 153, 154, 155, 158)
+        if  (room in SLIPPERY_ROOMS
             and self.has_item("Stone Shoes")
             and self.safe_read_int(self.equipped_accessory_id) != 20):
                 self.safe_write_int(self.equipped_accessory_id, 20)
 
+    def auto_equipment(self, gear: str):
 
-    def sync_received_items(self, received_item_names: list[str]):
-        if not self.item_base or self.item_base < 0x10000:
-            return
+        if gear == "Sword":
+            equipped_id = min(self.progressive_sword_count, 5)
+            self.safe_write_int(self.get_flag_address(self.story_flags["Sword Equipped"]), equipped_id)
 
-        room = self.get_room_id()
+        if gear == "Shield":
+            equipped_id = min(6 + self.progressive_shield_count, 11)
+            self.safe_write_int(self.get_flag_address(self.story_flags["Shield Equipped"]),  equipped_id)
 
-        if room in (24, 34):
-            return
+        if gear == "Armor":
+            equipped_id = min(12 + self.progressive_armor_count, 17)
+            self.safe_write_int(self.get_flag_address(self.story_flags["Armor Equipped"]), equipped_id)
 
-        increment_list = {
-            "Amulet", "Berm Leaves", "Ruby", "Topaz", "Emerald", "Katol Elixir",
-            "XP x50000", "XP x25000", "Raval Ore x2000", "Gold x15000", "Gold x10000", "Gold x5000", "Raval Ore x200", "XP x5000",
-        }
-
-        # --- Progressive counts from Archipelago ---
-        needed_sword  = received_item_names.count("Progressive Sword")
-        needed_shield = received_item_names.count("Progressive Shield")
-        needed_armor  = received_item_names.count("Progressive Armor")
-        needed_ignis  = received_item_names.count("Progressive Ignis")
-        needed_ventus = received_item_names.count("Progressive Ventus")
-        needed_terra  = received_item_names.count("Progressive Terra")
-
-        for item_name in received_item_names:
-            # Ignore traps or invalid items safely inside the loop
-            if item_name not in ITEMS or ITEMS[item_name] is None:
-                continue
-
-        while self.progressive_sword_count < needed_sword:
-            self.give_progressive_sword()
-        while self.progressive_shield_count < needed_shield:
-            self.give_progressive_shield()
-        while self.progressive_armor_count < needed_armor:
-            self.give_progressive_armor()
-        while self.progressive_ignis_count < needed_ignis:
-            self.give_progressive_ignis()
-        while self.progressive_ventus_count < needed_ventus:
-            self.give_progressive_ventus()
-        while self.progressive_terra_count < needed_terra:
-            self.give_progressive_terra()
-
-        # Safety: if count > 0 but item was lost on death, put it back
-        if needed_ignis > 0:
-            self.authorized_items.add("Ignis Bracelet")
-            if not self.has_item("Ignis Bracelet"):
-                self.give_item("Ignis Bracelet")
-            if needed_ignis > 1:
-                self.safe_write_int(self.get_item_address("Ruby"), min(needed_ignis - 1, 3))
-
-        if needed_ventus > 0:
-            self.authorized_items.add("Ventus Bracelet")
-            if not self.has_item("Ventus Bracelet"):
-                self.give_item("Ventus Bracelet")
-            if needed_ventus > 1:
-                self.safe_write_int(self.get_item_address("Emerald"), min(needed_ventus - 1, 3))
-
-        if needed_terra > 0:
-            self.authorized_items.add("Terra Bracelet")
-            if not self.has_item("Terra Bracelet"):
-                self.give_item("Terra Bracelet")
-            if needed_terra > 1:
-                self.safe_write_int(self.get_item_address("Topaz"), min(needed_terra - 1, 3))
-
-        # --- Normal items ---
-        for item_name in received_item_names:
-            if item_name in ITEMS and item_name not in increment_list:
-                self.authorized_items.add(item_name)
-                if not self.has_item(item_name):
-                    self.give_item(item_name)
-
-        if "Keyring" in received_item_names:
-            self.give_keys()
-
-        self.sync_progressive_gear()
-
-    def sync_progressive_gear(self):
-
-        room = self.get_room_id()
-
-        if room in (24, 34):
-            return
-            
-        """Ensures equipment values in memory match the current progressive counts."""
-        # Ensure non-zero progressive counts re-apply their respective gear up to current count
-        for i in range(min(self.progressive_sword_count + 1, len(SWORD_PROGRESSION))):
-            sword = SWORD_PROGRESSION[i]
-            if not self.has_item(sword):
-                self.give_item(sword)
-                #self.safe_write_int(self.get_flag_address(self.story_flags["Sword Equipped"]), min(self.progressive_sword_count, 5))
-
-        for i in range(min(self.progressive_shield_count + 1, len(SHIELD_PROGRESSION))):
-            shield = SHIELD_PROGRESSION[i]
-            if not self.has_item(shield):
-                self.give_item(shield)
-                #self.safe_write_int(self.get_flag_address(self.story_flags["Shield Equipped"]), min(self.progressive_shield_count+5, 11))
-
-        for i in range(min(self.progressive_armor_count + 1, len(ARMOR_PROGRESSION))):
-            armor = ARMOR_PROGRESSION[i]
-            if not self.has_item(armor):
-                self.give_item(armor)
-                #self.safe_write_int(self.get_flag_address(self.story_flags["Armor Equipped"]), min(self.progressive_armor_count+11, 17))
-                
-    def rebuild_from_received(self, received_item_names: list[str]):
-        """Call this on connect / reconnect to restore progressive counts and authorized items."""
-        self.progressive_sword_count = 0
-        self.progressive_shield_count = 0
-        self.progressive_armor_count = 0
-        self.progressive_ignis_count = 0
-        self.progressive_ventus_count = 0
-        self.progressive_terra_count = 0
-
-        # Keep the always-allowed starting items
-        # (your __init__ already seeds some)
-
-        for name in received_item_names:
-            if name == "Progressive Sword":
-                self.give_progressive_sword()
-            elif name == "Progressive Shield":
-                self.give_progressive_shield()
-            elif name == "Progressive Armor":
-                self.give_progressive_armor()
-            elif name == "Progressive Ignis":
-                self.give_progressive_ignis()
-            elif name == "Progressive Ventus":
-                self.give_progressive_ventus()
-            elif name == "Progressive Terra":
-                self.give_progressive_terra()
-            elif name == "Keyring":
-                self.give_keys()
-            elif name in ITEMS:
-                self.authorized_items.add(name)
-                if not self.has_item(name):
-                    # For normal items; incremental can be handled separately if needed
-                    if not name.startswith("XP ") and not name.startswith("Raval Ore ") and not name.endswith("trap") and name not in ("Berm Leaves", "Katol Elixir", "Amulet", "Illusion Mirror"):
-                        self.give_item(name)
-
-    def strip_shop_equipment(self):
-        """Hide equipment in memory only (do not touch authorized_items)."""
+    def strip_items(self):
+        ## Remove all the items you can buy in the store, so that they don't autosend locations
         katol_addr = self.get_item_address("Katol Elixir")
         mirror_addr = self.get_item_address("Illusion Mirror")
         amulet_addr = self.get_item_address("Amulet")
@@ -1272,45 +1201,10 @@ class YsMemory:
         if amulet_val != -1:
             self.actual_amulet = amulet_val
 
-        for item_name, loc_name in SHOP_ITEMS.items():
-            if loc_name in self.shop_bought:
-                continue
+        for item_name in SHOP_ITEMS:
             addr = self.get_item_address(item_name)
             if addr:
                 self.safe_write_int(addr, -1)
-
-    def restore_shop_equipment(self):
-        """Put back equipment you actually own from progressive counts / authorized."""
-        # Swords
-        for i in range(min(self.progressive_sword_count + 1, len(SWORD_PROGRESSION))):
-            self.authorized_items.add(SWORD_PROGRESSION[i])
-            if not self.has_item(SWORD_PROGRESSION[i]):
-                self.give_item(SWORD_PROGRESSION[i])
-        if self.progressive_sword_count >= 0:
-            self.safe_write_int(
-                self.get_flag_address(self.story_flags["Sword Equipped"]),
-                min(self.progressive_sword_count, 5),
-            )
-
-        # Shields
-        for i in range(min(self.progressive_shield_count + 1, len(SHIELD_PROGRESSION))):
-            self.authorized_items.add(SHIELD_PROGRESSION[i])
-            if not self.has_item(SHIELD_PROGRESSION[i]):
-                self.give_item(SHIELD_PROGRESSION[i])
-        self.safe_write_int(
-            self.get_flag_address(self.story_flags["Shield Equipped"]),
-            min(6 + self.progressive_shield_count, 11),
-        )
-
-        # Armor
-        for i in range(min(self.progressive_armor_count + 1, len(ARMOR_PROGRESSION))):
-            self.authorized_items.add(ARMOR_PROGRESSION[i])
-            if not self.has_item(ARMOR_PROGRESSION[i]):
-                self.give_item(ARMOR_PROGRESSION[i])
-        self.safe_write_int(
-            self.get_flag_address(self.story_flags["Armor Equipped"]),
-            min(12 + self.progressive_armor_count, 17),
-        )
 
     def restore_other_shop_items(self):
         
@@ -1320,7 +1214,7 @@ class YsMemory:
 
     def use_brocia(self):
         if self.brocia_serum_change == 0:
-            self.give_item("Dash")
+            self.obtained_bool_items["Dash"] = True
             return
 
         #Give yourself a flat 10000xp
@@ -1384,15 +1278,126 @@ class YsMemory:
         self.set_xp(become_xp)
         self.set_level(become_level)
 
-        # Verify
-        #print("Wrote level", become_level, "xp", become_xp)
-        print("Read level", self.safe_read_int(self.current_level))
-        #print("Read xp", self.pm.read_float(self.xp_address))
 
-## HANDLERS
+    ## HANDLERS
 
     def inventory_handler(self):
-        pass
+
+        room = self.get_room_id()
+
+        if room in (34, 24):
+            #Strip equipment and keep inventory stripped
+            self.strip_items()
+            return
+
+        # Don't update the inventory while in Redmont streets or Redmont Store
+        elif room not in (34, 24):
+
+        #Swords, Shields, Armors
+            # Sword handler
+            for i in range(min(self.progressive_sword_count + 1, len(SWORD_PROGRESSION))):
+                if not self.has_item(SWORD_PROGRESSION[i]):
+                    self.give_item(SWORD_PROGRESSION[i])
+            # Shield handler
+            for i in range(min(self.progressive_shield_count + 1, len(SHIELD_PROGRESSION))):
+                if not self.has_item(SHIELD_PROGRESSION[i]):
+                    self.give_item(SHIELD_PROGRESSION[i])
+            # Armor handler
+            for i in range(min(self.progressive_armor_count + 1, len(ARMOR_PROGRESSION))):
+                if not self.has_item(ARMOR_PROGRESSION[i]):
+                    self.give_item(ARMOR_PROGRESSION[i])
+
+        #Remove Equipment you should not have
+            for i, sword in enumerate(SWORD_PROGRESSION):
+                if i > self.progressive_sword_count:
+                    if self.has_item(sword):
+                        self.remove_item(sword)
+
+            for i, shield in enumerate(SHIELD_PROGRESSION):
+                if i > self.progressive_shield_count:
+                    if self.has_item(shield):
+                        self.remove_item(shield)
+
+            for i, armor in enumerate(ARMOR_PROGRESSION):
+                if i > self.progressive_armor_count:
+                    if self.has_item(armor):
+                        self.remove_item(armor)
+
+        ## Bracelets, Gems
+            if self.obtained_ignis or self.progressive_ignis_count > 0:
+                if not self.has_item("Ignis Bracelet"):
+                    self.give_item("Ignis Bracelet")
+
+            elif self.has_item("Ignis Bracelet"):
+                self.remove_item("Ignis Bracelet")
+
+            if self.obtained_ruby > 0:
+                self.safe_write_int(self.get_item_address("Ruby"), self.obtained_ruby)
+            elif self.progressive_ignis_count > 1:
+                self.safe_write_int(self.get_item_address("Ruby"), self.progressive_ignis_count-1)
+
+            if self.obtained_ventus or self.progressive_ventus_count > 0:
+                if not self.has_item("Ventus Bracelet"):
+                    self.give_item("Ventus Bracelet")
+
+            elif self.has_item("Ventus Bracelet"):
+                self.remove_item("Ventus Bracelet")
+
+            if self.obtained_emerald > 0:
+                self.safe_write_int(self.get_item_address("Emerald"), self.obtained_emerald)
+            elif self.progressive_ventus_count > 1:
+                self.safe_write_int(self.get_item_address("Emerald"), self.progressive_ventus_count-1)
+
+            if self.obtained_terra or self.progressive_terra_count > 0:
+                if not self.has_item("Terra Bracelet"):
+                    self.give_item("Terra Bracelet")
+
+            elif self.has_item("Terra Bracelet"):
+                self.remove_item("Terra Bracelet")
+
+            if self.obtained_topaz > 0:
+                self.safe_write_int(self.get_item_address("Topaz"), self.obtained_topaz)
+            elif self.progressive_terra_count > 1:
+                self.safe_write_int(self.get_item_address("Topaz"), self.progressive_terra_count-1)
+
+
+        ## Boolean items
+            bool_list = self.obtained_bool_items
+            for item in bool_list:
+                if bool_list[item] == True and not self.has_item(item):
+                    self.give_item(item)
+                elif bool_list[item] == False and self.has_item(item):
+                    self.remove_item(item)
+
+        ## Double Jump
+            self.doublejump_handler()
+
+    def doublejump_handler(self):
+        dj_list = self.obtained_doublejumps
+        room = self.get_room_id()
+
+        can_doublejump = dj_list.get("Double Jump", False)
+
+        if not can_doublejump:
+            if room in (QUARRY_ROOMS | MINE_ROOMS):
+                can_doublejump = dj_list.get("Double Jump - Quarry+", False)
+            elif room in (ILLBURN_ROOMS | LAVA_AREA_ROOMS):
+                can_doublejump = dj_list.get("Double Jump - Illburn+", False)
+            elif room in (MOUNTAIN_ROOMS | ICE_CAVE_ROOMS) or room == 39:
+                can_doublejump = dj_list.get("Double Jump - Mountain+", False)
+            elif room in (CASTLE_ROOMS | DUNGEON_ROOMS | CLOCK_TOWER_ROOMS):
+                can_doublejump = dj_list.get("Double Jump - Castle+", False)
+            elif room in GENOS_ROOMS:
+                can_doublejump = dj_list.get("Double Jump - Genos+", False)
+
+        if can_doublejump:
+            if not self.has_item("Double Jump"):
+                self.give_item("Double Jump")
+        else:
+            if self.has_item("Double Jump"):
+                self.remove_item("Double Jump")
+            
+                
 
     def xp_handler(self):
         
@@ -1411,8 +1416,28 @@ class YsMemory:
             self.actual_level = 0
 
         if self.obtained_xp > current_xp and room not in FREEZE_XP:
-                self.set_xp(self.obtained_xp)
+            self.set_xp(self.obtained_xp)
 
+    def gold_handler(self):
+
+        # Magic Wallet set Gold
+        current_gold = self.get_gold()
+        gold = 50
+        if self.magic_wallet_count > 0:
+            gold = 800
+        if self.magic_wallet_count > 1:
+            gold = 3500
+        if self.magic_wallet_count > 2:
+            gold = 16000
+        if self.magic_wallet_count > 3:
+            gold = 24000
+        if self.magic_wallet_count > 4:
+            gold = 60000
+        if self.magic_wallet_count > 5:
+            gold = 999999
+            
+        if current_gold is not gold:
+            self.set_gold(gold)
 
 ## TRAPS
     def armless_trap(self, active: bool):
@@ -1423,3 +1448,6 @@ class YsMemory:
             self.pm.write_uchar(self.value_ice_addr, 0x3C)
         else:
             self.pm.write_uchar(self.value_ice_addr, 0x00)
+
+    def health_trap(self, active: bool):
+        self.half_health = active

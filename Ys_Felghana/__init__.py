@@ -8,7 +8,7 @@ from .Options import YsFelghanaOptions
 
 
 def launch_ys_client(*args):
-    from worlds.Ys_Felghana.Client import launch  # your actual package path
+    from worlds.ys_felghana.Client import launch  # your actual package path
     launch_component(launch, name="Ys Felghana Client", args=args)
 
 components.append(Component(
@@ -116,6 +116,8 @@ class YsFelghanaWorld(World):
             "brocia_serum_change": self.options.brocia_serum_change.value,
             "sword_anywhere": self.options.sword_anywhere.value,
             "trap_filler": self.options.trap_filler.value,
+            "split_doublejump": self.options.split_doublejump.value,
+            "room_sanity": self.options.room_sanity.value,
         }
 
     def create_items(self):
@@ -146,8 +148,6 @@ class YsFelghanaWorld(World):
         item_pool += [self.create_item("XP x10000")] * 12
         item_pool += [self.create_item("Raval Ore x2000")] * 3
         item_pool += [self.create_item("Magic Wallet")] * 7
-        #item_pool += [self.create_item("Gold x15000")] * 6
-        #item_pool += [self.create_item("Gold x10000")] * 10
 
         #Bracelets
         if self.options.progressive_bracelets == False:
@@ -198,11 +198,24 @@ class YsFelghanaWorld(World):
             self.create_item("Jade Ring"),
             self.create_item("Talisman of War"),
             self.create_item("Augite Brooch"),
-            self.create_item("Lotus Hammer"),   
-            self.create_item("Double Jump"),       
+            self.create_item("Lotus Hammer"),      
              
         ]
 
+        # Double Jumps
+        if self.options.split_doublejump in (0, 2):
+            self.create_item("Double Jump"),
+
+        if self.options.split_doublejump in (1, 2):
+            item_pool += [
+
+                self.create_item("Double Jump - Quarry+"),
+                self.create_item("Double Jump - Illburn+"),
+                self.create_item("Double Jump - Mountain+"),
+                self.create_item("Double Jump - Castle+"),
+                self.create_item("Double Jump - Genos+"),
+
+            ]
         #Keys
         if self.options.keyring_item in ("dont_add", "add_keep"):
             item_pool += [
@@ -219,16 +232,18 @@ class YsFelghanaWorld(World):
         if self.options.keyring_item == "add_replace":
             item_pool += [self.create_item("Keyring")] * 3
 
-    #Trap Items (Not customizable for now)
-        item_pool += [self.create_item("Armless Trap")] * 10
-        item_pool += [self.create_item("Slippery Trap")] * 10
+        #Trap Items
+        if not self.options.disable_traps:
+            item_pool += [self.create_item("Armless Trap")] * 10
+            item_pool += [self.create_item("Slippery Trap")] * 10
+            #item_pool += [self.create_item("Health Trap")] * 10
 
-    # Filler items - fill the rest of the pool
-    # Calculate how many filler we need
+        # Filler items - fill the rest of the pool
+
+        # Calculate how many filler we need
         total_locations = len(self.multiworld.get_unfilled_locations(self.player))
         filler_needed = total_locations - len(item_pool)
         
-
         if self.options.trap_filler > 0:
             trap_fill = round(filler_needed * (self.options.trap_filler / 100))
 

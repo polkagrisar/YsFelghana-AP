@@ -113,9 +113,13 @@ class NotificationOverlay:
             elif category == "slipperytrap":
                 x = left + (game_width // 2) - (popup_width // 2)
                 y = bottom - 165
+            elif category == "healthtrap":
+                x = left + (game_width // 2) - (popup_width // 2)
+                y = bottom - 195
             else:  # Handles "received" or any default fallback
                 x = left + 35
                 y = top + 35
+    
         else:
             screen_width = popup.winfo_screenwidth()
             x = (screen_width // 2) - (popup_width // 2) if category == "sent" else 35
@@ -177,19 +181,9 @@ class YsFelghanaContext(CommonContext):
             self.auto_item = slot_data.get("auto_item", 1)
             self.brocia_serum_change = slot_data.get("brocia_serum_change", 0)
             self.sword_anywhere = slot_data.get("sword_anywhere", 0)
+            self.split_doublejump = slot_data.get("split_doublejump", 0)
+            self.room_sanity = slot_data.get("room_sanity", 0)
 
-            missing_locs = [loc_id for loc_id in location_name_to_id.values() if loc_id not in self.sent_locations]
-            if missing_locs:
-                asyncio.create_task(
-                    self.send_msgs([{"cmd": "LocationScouts", "locations": missing_locs, "create_as_hint": 0}])
-                )
-
-            # Locations already checked on the server (reconnect-safe)
-            raw = args.get("checked_locations", [])
-            if isinstance(raw, (list, set, tuple)):
-                self.sent_locations = set(raw)
-            else:
-                self.sent_locations = set()
 
             try:
                 self.memory = YsMemory(
@@ -197,6 +191,8 @@ class YsFelghanaContext(CommonContext):
                     bosses_required=self.bosses_required,
                     brocia_serum_change=self.brocia_serum_change,
                     sword_anywhere=self.sword_anywhere,
+                    split_doublejump=self.split_doublejump,
+                    room_sanity=self.room_sanity
                 )
 
                 print("Successfully attached to Ys memory!")               
@@ -207,6 +203,27 @@ class YsFelghanaContext(CommonContext):
             except Exception as e:
                 print(f"Failed to attach to game memory: {e}")
                 self.memory = None
+
+            # Locations already checked on the server
+            raw = args.get("checked_locations", [])
+            if isinstance(raw, (list, set, tuple)):
+                self.sent_locations = set(raw)
+            else:
+                self.sent_locations = set()
+
+            missing_locs = [
+                loc_id for name, loc_id in location_name_to_id.items() 
+                if loc_id not in self.sent_locations and name in self.memory.location_flags
+            ]
+            
+            if missing_locs:
+                asyncio.create_task(
+                    self.send_msgs([{"cmd": "LocationScouts", "locations": missing_locs, "create_as_hint": 0}])
+                )
+
+
+
+
 
         elif cmd == "LocationInfo":
             if not hasattr(self, "scouted_items_map"):
@@ -233,7 +250,6 @@ class YsFelghanaContext(CommonContext):
                 #print(f"Received: {item_name} (from {player_name})")
 
                 incremental_item_list = {
-                    "Ruby", "Emerald", "Topaz",
                     "Berm Leaves", "Katol Elixir",
                     "Illusion Mirror", "Amulet",
                 }
@@ -249,35 +265,55 @@ class YsFelghanaContext(CommonContext):
                     match = re.search(r"Raval Ore x(\d+)", item_name)
                     if match:
                         raval_amount = int(match.group(1))
-                    #print(f"You will be given {raval_amount} Raval Ore")
 
                 if "XP" in item_name:
                      # Matches any digits immediately following 'XP x'
                     match = re.search(r"XP x(\d+)", item_name)
                     if match:
                         xp_amount = int(match.group(1))
-                    #print(f"You will be given {xp_amount} XP")
 
                 if "Gold" in item_name:
                      # Matches any digits immediately following 'Gold Ore x'
                     match = re.search(r"Gold x(\d+)", item_name)
                     if match:
                         gold_amount = int(match.group(1))
-                    #print(f"You will be given {gold_amount} Gold")
 
                 try:
                     if item_name == "Progressive Sword":
-                        self.memory.give_progressive_sword()
+                        self.memory.progressive_sword_count += 1
+                        self.memory.auto_equipment("Sword")
                     elif item_name == "Progressive Shield":
-                        self.memory.give_progressive_shield()
+                        self.memory.progressive_shield_count += 1
+                        self.memory.auto_equipment("Shield")
                     elif item_name == "Progressive Armor":
-                        self.memory.give_progressive_armor()
+                        self.memory.progressive_armor_count += 1
+                        self.memory.auto_equipment("Armor")
                     elif item_name == "Progressive Ignis":
-                        self.memory.give_progressive_ignis()
+                        self.memory.progressive_ignis_count += 1
+                    elif item_name == "Ignis Bracelet":
+                        self.memory.obtained_ignis = 1
+                    elif item_name == "Ruby":
+                        self.memory.obtained_ruby += 1
                     elif item_name == "Progressive Ventus":
-                        self.memory.give_progressive_ventus()
+                        self.memory.progressive_ventus_count += 1
+                    elif item_name == "Ventus Bracelet":
+                        self.memory.obtained_ventus = 1
+                    elif item_name == "Emerald":
+                        self.memory.obtained_emerald += 1
                     elif item_name == "Progressive Terra":
-                        self.memory.give_progressive_terra()
+                        self.memory.progressive_terra_count += 1
+                    elif item_name == "Terra Bracelet":
+                        self.memory.obtained_terra = 1
+                    elif item_name == "Topaz":
+                        self.memory.obtained_topaz += 1
+
+                    elif item_name in self.memory.obtained_bool_items:
+                        self.memory.obtained_bool_items[item_name] = True
+
+                    elif item_name in self.memory.obtained_doublejumps:
+                        self.memory.obtained_doublejumps[item_name] = True
+
+
                     elif item_name in incremental_item_list:
                         self.memory.give_incremental_item(item_name)
                     elif item_name == "Keyring":
@@ -303,17 +339,21 @@ class YsFelghanaContext(CommonContext):
                         if not is_reconnect_sync:
                             self.memory.slippery_trap(True)
                             self.memory.active_traps["Slippery Trap"] = time.time() + trap_duration
+                    elif item_name == "Health Trap":
+                        if not is_reconnect_sync:
+                            self.memory.health_trap(True)
+                            self.memory.active_traps["Health Trap"] = time.time() + trap_duration
                     else:
-                        self.memory.give_item(item_name)
+                        pass
+                        print("No item to give")
+                       #self.memory.give_item(item_name)
 
-                    print(f"→ Successfully gave {item_name}")
+                    print(f"Obtained {item_name}")
                 except Exception as e:
                     print(f"Failed to give {item_name}: {e}")
 
     async def game_watcher_loop(self):
         print("[AP Client] Background watcher loop active.")
-
-        rebuilt = False  # one-time rebuild after leaving title screen
 
         while not self.exit_event.is_set():
             try:
@@ -323,26 +363,11 @@ class YsFelghanaContext(CommonContext):
 
                 room = self.memory.get_room_id()
 
-                # Title screen / main menu – no save loaded
-                if room == 1:
+                # Title screen / main menu
+                if room < 10:
                     print("(START A NEW GAME, OR LOAD A SAVE)")
                     await asyncio.sleep(2.0)
                     continue
-
-                # First time we see a real game room: restore items once
-                if not rebuilt and self.items_received:
-                    received_names = [
-                        self.item_names.lookup_in_game(item.item)
-                        for item in self.items_received
-                        if not self.item_names.lookup_in_game(item.item).endswith("Trap")
-                    ]
-
-                    self.memory.safe_write_int(self.memory.get_item_address("Ruby"), 0)
-                    self.memory.safe_write_int(self.memory.get_item_address("Emerald"), 0)
-                    self.memory.safe_write_int(self.memory.get_item_address("Topaz"), 0)
-                    self.memory.rebuild_from_received(received_names)
-                    rebuilt = True
-                    print("[AP Client] Initial item rebuild done (in-game).")
 
                 # 1. Send checked locations
                 try:
@@ -352,7 +377,7 @@ class YsFelghanaContext(CommonContext):
 
                 checked_names = {
                 name for name, loc_id in location_name_to_id.items()
-                if loc_id in self.sent_locations
+                if name in self.memory.location_flags and loc_id in self.sent_locations
                 }
             # ----------------------------------
 
@@ -370,29 +395,14 @@ class YsFelghanaContext(CommonContext):
                 except Exception as e:
                     print(f"Error in debt_collector: {e}")
 
-                # 4. Unauthorized items
-                try:
-                    self.memory.remove_unauthorized_items()
-                except Exception as e:
-                    print(f"Error in remove_unauthorized_items: {e}")
-
                 # New handlers
                 try:
+                    self.memory.inventory_handler()
                     self.memory.xp_handler()
+                    self.memory.gold_handler()
 
                 except Exception as e:
                     print(f"Error in handlers: {e}")
-
-                # 5. Sync missing items
-                try:
-                    received_item_names = [
-                        self.item_names.lookup_in_game(item.item)
-                        for item in self.items_received
-                        if not self.item_names.lookup_in_game(item.item).endswith("Trap")
-                    ]
-                    self.memory.sync_received_items(received_item_names)
-                except Exception as e:
-                    print(f"Error in restoring old items: {e}")
 
                 #Check traps
                 now = time.time()
@@ -412,7 +422,10 @@ class YsFelghanaContext(CommonContext):
                     if trap_name == "Slippery Trap":
                         self.memory.slippery_trap(False)
 
-                # 6. Goal
+                    if trap_name == "Health Trap":
+                        self.memory.health_trap(False)
+
+                # Goal
                 try:
                     await self.check_goal()
                 except Exception as e:
@@ -478,6 +491,14 @@ class YsFelghanaContext(CommonContext):
                     category="slipperytrap"
                 )
 
+                is_health = "Health Trap" in self.memory.active_traps
+                self.overlay.set_persistent(
+                    name="health_trap",
+                    text="Health Trap Active",
+                    show=is_health,
+                    category="healthtrap"
+                )
+
 
             await asyncio.sleep(0.2)
 
@@ -509,6 +530,8 @@ class YsFelghanaContext(CommonContext):
         try:
             if not isinstance(getattr(self, "sent_locations", None), set):
                 self.sent_locations = set()
+
+
 
             checked_names = self.memory.get_checked_locations()
             newly_checked_ids = []

@@ -66,6 +66,46 @@ class BossesRequired(Range):
     range_end = 12
     default = 12
 
+class SplitDoublejump(Choice):
+    """
+    If vanilla:
+    There is one Double Jump item that grants the ability to Double Jump anywhere.
+    If add:
+    Add 5 area specific Double Jump items to the pool.
+    "Double Jump - Quarry+" = You can double jump in Tigris Quarry and the Abandoned Mine.
+    "Double Jump - Illburn+" = You can double jump in Illburn Ruins and the Lava Zone.
+    "Double Jump - Mountain+" = You can double jump in the Elderm Mountains and the Icebound Cave. (also the room leading up to the mountain)
+    "Double Jump - Castle+" = You can double jump in Valestein Castle, the Dungeons and the Clock Tower.
+    "Double Jump - Genos+" = You can double jump on Genos Island.
+    add_remove = Don't add the vanilla Double Jump item to the pool.
+    add_keep = Also add the vanilla Double Jump item to the pool.
+    """
+    display_name = "Split the Double Jump into more items"
+    option_vanilla = 0
+    option_add_remove = 1
+    option_add_keep = 2
+    default = 0
+
+class RoomSanity(Choice):
+    """
+    Makes it so that entering a room sends a location.
+    This adds 180 locations, of which 37 are in Sphere 0.
+    If on_full:
+    Adds all 180 rooms as locations.
+    If on_no_early:
+    Adds 143 rooms as locations, skipping the 37 Sphere 0 rooms.
+    If on_only_late:
+    Adds 76 rooms as locations, adding the rooms from the "Lava Zone", the "Abandonded Mine", the "Icebound Cave",
+    the "Castle Dungeon", the "Clock Tower" and "Genos Island".
+    """
+    display_name = "Entering new rooms sends locations"
+    option_off = 0
+    option_on_full = 1
+    option_on_no_early = 2
+    option_on_only_late = 3
+    default = 0
+    
+
 class AutoItem(Choice):
     """
     If on:
@@ -82,12 +122,17 @@ class AutoItem(Choice):
 
 class BrociaSerumChange(Choice):
     """
-    vanilla = Brocia Serum is randomized into the pool and gives the Dash ability on use.
-    Other choices = Dash is randomized into the pool as its own item, Brocia Serum does not give Dash, instead its use changes depending on the option chosen.
+    If vanilla:
+    Brocia Serum is randomized into the pool and gives the Dash ability on use.
+    Other choices:
+    Dash is randomized into the pool as its own item, Brocia Serum does not give Dash, instead its use changes depending on the option chosen.
 
-    boss_level = Brocia Serum can be used any number of times, if used in the save-room before a boss, your level will be set to the recomended level for that boss.
-    boss_level_x = Brocia Serum can be used any number of times, if used in the save-room before a boss, your level will be set to the recomended level for that boss + X.
-    xpflask = Brocia Serum can be used any number of times, everytime it is used you will gain 10000 XP.
+    If boss_level:
+    Brocia Serum can be used any number of times, if used in the save-room before a boss, your level will be set to the recomended level for that boss.
+    If boss_level_x:
+    Brocia Serum can be used any number of times, if used in the save-room before a boss, your level will be set to the recomended level for that boss +X.
+    If xpflask:
+    Brocia Serum can be used any number of times, everytime it is used you will gain 10000 XP.
     """
     display_name = "How should Brocia Serum work"
     option_vanilla = 0
@@ -101,8 +146,10 @@ class BrociaSerumChange(Choice):
 
 class BrociaSerumStart(Toggle):
     """
-    True: Start with the Brocia Serum.
-    False: The Brocia Serum is randomized into the Item Pool.
+    If True:
+    Start with the Brocia Serum.
+    If False:
+    The Brocia Serum is randomized into the Item Pool.
     """
     display_name = "Start with Brocia Serum"
     default  = False
@@ -117,11 +164,21 @@ class UseSwordAnywhere(Choice):
     option_false = 0
     default = 0
 
+class DisableTraps(Toggle):
+    """
+    Remove all the default traps from the pool (10 of every trap) and replace them with filler.
+    There are currently 2 traps.
+    "Armless Trap"
+    "Slippery Trap"
+    Note: Does not remove or prevent traps being added by the Trap Filler option.
+    """
+    display_name = "Remove all Traps"
+    default = False
+
 class TrapFiller(Range):
     """
     Change a percentage of all filler items into Traps instead.
-    Note: This is in addition to the 10 of each trap already in
-    the pool (2 different traps for 20 traps at the moment)
+    Note: This is in addition to the 10 of each trap already in the pool (2 different traps for 20 traps at the moment)
     """
     display_name = "Replace filler with Traps"
     range_start = 0
@@ -140,4 +197,7 @@ class YsFelghanaOptions(PerGameCommonOptions):
     brocia_serum_change: BrociaSerumChange
     brocia_start: BrociaSerumStart
     sword_anywhere: UseSwordAnywhere
+    disable_traps: DisableTraps
     trap_filler: TrapFiller
+    split_doublejump: SplitDoublejump
+    room_sanity: RoomSanity

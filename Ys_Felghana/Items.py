@@ -65,6 +65,11 @@ item_table = {
 
     #Abilities
     "Double Jump":           ItemClassification.progression,
+    "Double Jump - Quarry+":   ItemClassification.progression,
+    "Double Jump - Illburn+":  ItemClassification.progression,
+    "Double Jump - Mountain+": ItemClassification.progression,
+    "Double Jump - Castle+":   ItemClassification.progression,
+    "Double Jump - Genos+":    ItemClassification.progression,
     "Dash":                  ItemClassification.progression,
 
     #"Useful" filler
@@ -89,6 +94,7 @@ item_table = {
     # ======================
     "Armless Trap":         ItemClassification.trap,
     "Slippery Trap":        ItemClassification.trap,
+    #"Health Trap":          ItemClassification.trap,
 }
 
 # Create the name → ID mapping

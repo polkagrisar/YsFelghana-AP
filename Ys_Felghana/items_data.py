@@ -90,4 +90,5 @@ ITEMS = {
 #Traps
     "Armless Trap": None,
     "Slippery Trap": None,
+    #"Health Trap": None,
 }

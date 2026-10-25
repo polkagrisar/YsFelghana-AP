@@ -204,7 +204,7 @@ class YsFelghanaWorld(World):
 
         # Double Jumps
         if self.options.split_doublejump in (0, 2):
-            self.create_item("Double Jump"),
+            item_pool += [self.create_item("Double Jump")]
 
         if self.options.split_doublejump in (1, 2):
             item_pool += [

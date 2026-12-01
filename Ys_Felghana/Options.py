@@ -120,6 +120,15 @@ class AutoItem(Choice):
     option_off = 0
     default = 1
 
+class KatolAmount(Range):
+    """
+    How much Max Health you gain for each Katol Elixir you obtain.
+    """
+    display_name = "Health from Katol Elixir"
+    range_start = 0
+    range_end = 10
+    default = 3
+
 class BrociaSerumChange(Choice):
     """
     If vanilla:
@@ -196,6 +205,7 @@ class YsFelghanaOptions(PerGameCommonOptions):
     keyring_item: KeyringItem
     brocia_serum_change: BrociaSerumChange
     brocia_start: BrociaSerumStart
+    katol_amount: KatolAmount
     sword_anywhere: UseSwordAnywhere
     disable_traps: DisableTraps
     trap_filler: TrapFiller

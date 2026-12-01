@@ -519,7 +519,7 @@ def create_regions(world: MultiWorld, player: int):
         "(ROOM) Cave - Large room #155",
         "(ROOM) Cave - Vertical cave room #156",
         "(ROOM) Cave - Gildias Save room #157",
-        "(ROOM) Cave - Gildias Boss room #158",
+        "(ROOM) Cave - Gildias Boss room #159",
 
         ])
 
@@ -948,8 +948,9 @@ def create_regions(world: MultiWorld, player: int):
 
             "(ROOM) Quarry - Storehouse Dularn room #69": rules["storehouse_key"],
             "(ROOM) Quarry - Storehouse Chest room #56": rules["storehouse_key"],
-            "(ROOM) Illburn - Road to inner ruins #98": lambda state: rules["ventus_ignis"](state) or rules["dj_illburn+"](state)
+            "(ROOM) Illburn - Upper room #87": lambda state: rules["ventus_ignis"](state) or rules["dj_illburn+"](state)
                                                                         or (rules["terra_jump2"](state) and rules["ignis"](state)),
+                                                                     
             "(ROOM) Illburn - Behind Breakable wall #100": rules["terra"],
 
             "(ROOM) Castle - Faleon Save room #171": lambda state: (rules["dj_castle+"](state) or

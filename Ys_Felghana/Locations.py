@@ -327,7 +327,7 @@ location_names = [
     "(ROOM) Cave - Large room #155",
     "(ROOM) Cave - Vertical cave room #156",
     "(ROOM) Cave - Gildias Save room #157",
-    "(ROOM) Cave - Gildias Boss room #158",
+    "(ROOM) Cave - Gildias Boss room #159",
 
     "(ROOM) Castle - Entrance #160",
     "(ROOM) Castle - East wing entrance #161",

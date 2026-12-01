@@ -58,10 +58,10 @@ MINE_ROOMS = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 83}
 ILLBURN_ROOMS = {84, 85, 97, 86, 87, 98, 88, 89, 90, 91, 92, 94, 93, 95, 99, 100, 96, 101, 102, 103, 104, 108, 105 }
 LAVA_AREA_ROOMS = {126, 109, 110, 111, 112, 113, 114, 115, 128, 116, 117, 118, 119, 122, 125, 120, 121, 123, 130, 124, 106} #116 Ventus Vanilla Room
 MOUNTAIN_ROOMS = {131, 132, 133, 143, 144, 145, 146, 134, 135, 136, 142, 137, 138, 33, 139, 140}
-ICE_CAVE_ROOMS = {147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158}
+ICE_CAVE_ROOMS = {147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159}
 CASTLE_ROOMS = {160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 174, 189, 202, 175, 176, 177, 178, 179, 180, 184, 183, 185, 188, 182}
 DUNGEON_ROOMS = {190, 191, 192, 193, 194, 196, 197}
-CLOCK_TOWER_ROOMS = {198, 199, 201, 202, 203, 204, 206, 208}
+CLOCK_TOWER_ROOMS = {198, 199, 200, 201, 202, 203, 204, 206, 208}
 GENOS_ROOMS = {209, 213, 214, 215, 216, 217, 218, 219, 220, 224, 226, 227, 228, 229}
 
 ROOMS_SPHERE_0 = {20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 43, 37, 38, 47, 43, 44, 39, 45, 46, 40, 41, 53, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67}
@@ -72,7 +72,7 @@ SLIPPERY_ROOMS = {163, 177, 83, 144, 145, 148, 149, 151, 152, 153, 154, 155, 158
 
 
 class YsMemory:
-    def __init__(self, statues_required: int = 4, bosses_required: int = 12, brocia_serum_change: int = 0, sword_anywhere: int = 1, split_doublejump: int = 0, room_sanity: int = 0):
+    def __init__(self, statues_required: int = 4, bosses_required: int = 12, brocia_serum_change: int = 0, sword_anywhere: int = 1, split_doublejump: int = 0, room_sanity: int = 0, katol_amount: int = 3):
         self.pm = Pymem("ysf_win_dx9.exe")
         self.base = self.pm.base_address
         self.module_base = self.base  # Fix: Set module_base to base address
@@ -167,6 +167,7 @@ class YsMemory:
         self.sword_anywhere = sword_anywhere
         self.split_doublejump = split_doublejump
         self.room_sanity = room_sanity
+        self.katol_amount = katol_amount
 
        
         
@@ -176,6 +177,8 @@ class YsMemory:
         self.show_hp_address = 0x0057EFB8
         self.current_hp_address = 0x005C4380
         self.max_hp_address = 0x0057EFC0
+
+        self.katol_hp_address = 0x005C5470
 
         ON_ICE_ADDR = 0x0043057A
         self.value_ice_addr = ON_ICE_ADDR + 6
@@ -554,7 +557,7 @@ class YsMemory:
                     "(ROOM) Cave - Large room #155": None,
                     "(ROOM) Cave - Vertical cave room #156": None,
                     "(ROOM) Cave - Gildias Save room #157": None,
-                    "(ROOM) Cave - Gildias Boss room #158": None,
+                    "(ROOM) Cave - Gildias Boss room #159": None,
                     "(ROOM) Dungeon - Entrance #190": None,
                     "(ROOM) Dungeon - Bigger room #191": None,
                     "(ROOM) Dungeon - parkour room #192": None,
@@ -739,14 +742,6 @@ class YsMemory:
                 safe_write("Use Sword Anywhere", 1)
             elif self.sword_anywhere or room not in REDMONT:
                 safe_write("Use Sword Anywhere", 0)
-
-            if self.half_health:
-
-                set_health = self.pm.read_float(self.max_hp_address) / 2
-
-                if self.pm.read_float(self.current_hp_address) > self.pm.read_float(self.max_hp_address) / 2:
-                    self.pm.write_float(self.current_hp_address, set_health)
-                    self.pm.write_float(self.show_hp_address, set_health)
 
             #nop_chest = self.get_pointer_address(0x00001214, [0x944])
             #move_chest = self.get_pointer_address(0x000049E4, [0x2C8])
@@ -1110,8 +1105,6 @@ class YsMemory:
                     value += 1
                 self.pm.write_int(addr, value + 1)
 
-                if item_name == "Katol Elixir":
-                    self.actual_katol += 1
                 if item_name == "Amulet":
                     self.actual_amulet += 1
                 if item_name == "Illusion Mirror":
@@ -1185,13 +1178,8 @@ class YsMemory:
 
     def strip_items(self):
         ## Remove all the items you can buy in the store, so that they don't autosend locations
-        katol_addr = self.get_item_address("Katol Elixir")
         mirror_addr = self.get_item_address("Illusion Mirror")
         amulet_addr = self.get_item_address("Amulet")
-
-        katol_val = self.safe_read_int(katol_addr)
-        if katol_val != -1:
-            self.actual_katol = katol_val
     
         mirror_val = self.safe_read_int(mirror_addr)
         if mirror_val != -1:
@@ -1208,7 +1196,6 @@ class YsMemory:
 
     def restore_other_shop_items(self):
         
-        self.safe_write_int(self.get_item_address("Katol Elixir"), self.actual_katol)
         self.safe_write_int(self.get_item_address("Illusion Mirror"), self.actual_mirror)
         self.safe_write_int(self.get_item_address("Amulet"), self.actual_amulet)
 
@@ -1438,6 +1425,36 @@ class YsMemory:
             
         if current_gold is not gold:
             self.set_gold(gold)
+
+
+
+
+
+    def health_handler(self):
+
+        hp_table = {
+            1: 60, 2: 65, 3: 71, 
+            
+
+        }
+
+        base_health = 60
+        bonus_health = float(self.obtained_katol * self.katol_amount)
+        #hp_trap_hp = float(round((base_health + bonus_health) / 2) *-1)
+
+        katol_addr = self.get_item_address("Katol Elixir")
+        #print(f"[DEBUG] katol_addr: {hex(katol_addr)}, hp_addr: {hex(self.katol_hp_address)}")
+
+        if katol_addr > 0:
+            self.safe_write_int(katol_addr, self.obtained_katol)
+
+        if self.katol_hp_address > 0:
+            if "Health Trap" not in self.active_traps:
+                self.pm.write_float(self.katol_hp_address, bonus_health)
+            else:
+                self.pm.write_float(self.katol_hp_address, hp_trap_hp)
+
+
 
 ## TRAPS
     def armless_trap(self, active: bool):

@@ -118,6 +118,7 @@ class YsFelghanaWorld(World):
             "trap_filler": self.options.trap_filler.value,
             "split_doublejump": self.options.split_doublejump.value,
             "room_sanity": self.options.room_sanity.value,
+            "katol_amount": self.options.katol_amount.value,
         }
 
     def create_items(self):
@@ -140,7 +141,7 @@ class YsFelghanaWorld(World):
         item_pool += [self.create_item("Progressive Sword")] * (5 + self.options.extra_progressive.value)
         item_pool += [self.create_item("Progressive Armor")] * (5 + self.options.extra_progressive.value)
         item_pool += [self.create_item("Progressive Shield")] * (5 + self.options.extra_progressive.value)
-        item_pool += [self.create_item("Katol Elixir")] * 5
+        item_pool += [self.create_item("Katol Elixir")] * 7
         item_pool += [self.create_item("Berm Leaves")] * 4 # Might also just remove
         item_pool += [self.create_item("XP x50000")] * 3
         item_pool += [self.create_item("XP x25000")] * 6
@@ -236,7 +237,7 @@ class YsFelghanaWorld(World):
         if not self.options.disable_traps:
             item_pool += [self.create_item("Armless Trap")] * 10
             item_pool += [self.create_item("Slippery Trap")] * 10
-            #item_pool += [self.create_item("Health Trap")] * 10
+            #item_pool += [self.create_item("Health Trap")] * 8
 
         # Filler items - fill the rest of the pool
 

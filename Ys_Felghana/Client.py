@@ -183,6 +183,7 @@ class YsFelghanaContext(CommonContext):
             self.sword_anywhere = slot_data.get("sword_anywhere", 0)
             self.split_doublejump = slot_data.get("split_doublejump", 0)
             self.room_sanity = slot_data.get("room_sanity", 0)
+            self.katol_amount = slot_data.get("katol_amount", 3)
 
 
             try:
@@ -192,7 +193,8 @@ class YsFelghanaContext(CommonContext):
                     brocia_serum_change=self.brocia_serum_change,
                     sword_anywhere=self.sword_anywhere,
                     split_doublejump=self.split_doublejump,
-                    room_sanity=self.room_sanity
+                    room_sanity=self.room_sanity,
+                    katol_amount=self.katol_amount
                 )
 
                 print("Successfully attached to Ys memory!")               
@@ -307,6 +309,9 @@ class YsFelghanaContext(CommonContext):
                     elif item_name == "Topaz":
                         self.memory.obtained_topaz += 1
 
+                    elif item_name == "Katol Elixir":
+                        self.memory.obtained_katol += 1
+
                     elif item_name in self.memory.obtained_bool_items:
                         self.memory.obtained_bool_items[item_name] = True
 
@@ -400,6 +405,7 @@ class YsFelghanaContext(CommonContext):
                     self.memory.inventory_handler()
                     self.memory.xp_handler()
                     self.memory.gold_handler()
+                    self.memory.health_handler()
 
                 except Exception as e:
                     print(f"Error in handlers: {e}")
